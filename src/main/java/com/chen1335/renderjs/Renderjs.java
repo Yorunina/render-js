@@ -32,15 +32,13 @@ public class Renderjs {
         MinecraftForge.EVENT_BUS.register(this);
     }
     public static void reloadRenders() {
-        if (CLIENT_INIT) {
-            RenderJSGUI.clearRender();
-            RenderJSWorldRender.clearRender();
-            RenderJSEvents.REGISTER_ITEM_DECORATIONS.post(new ItemDecorationsRegisterEvent());
-            RenderJSEvents.ADD_GUI_RENDER.post(new AddGuiRenderEvent());
-            RenderJSEvents.ADD_WORLD_RENDER.post(new AddWorldRenderEvent());
-            RenderJSGUI.reload();
-            RenderJSWorldRender.reload();
-        }
+        RenderJSGUI.clearRender();
+        RenderJSWorldRender.clearRender();
+        RenderJSEvents.REGISTER_ITEM_DECORATIONS.post(new ItemDecorationsRegisterEvent());
+        RenderJSEvents.ADD_GUI_RENDER.post(new AddGuiRenderEvent());
+        RenderJSEvents.ADD_WORLD_RENDER.post(new AddWorldRenderEvent());
+        RenderJSGUI.reload();
+        RenderJSWorldRender.reload();
     }
 
     @Mod.EventBusSubscriber(modid = MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
@@ -53,6 +51,7 @@ public class Renderjs {
             if (ModList.get().isLoaded("probejs")) {
                 LOGGER.info("You have Probejs! Good!");
             }
+            reloadRenders();
         }
     }
 }
