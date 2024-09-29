@@ -48,8 +48,7 @@ public class RenderJSWorldRender {
 
     public static boolean needReload = false;
 
-    @HideFromJS
-    public static RenderJSWorldRender getInstance() {
+        public static RenderJSWorldRender getInstance() {
         return instance;
     }
 
@@ -74,13 +73,11 @@ public class RenderJSWorldRender {
             RenderSystem.enableDepthTest();
         }
     }
-    @HideFromJS
-    public static void reload() {
+        public static void reload() {
         needReload=true;
     }
 
-    @HideFromJS
-    public static void clearRender() {
+        public static void clearRender() {
         RENDER_LIST.clear();
     }
 

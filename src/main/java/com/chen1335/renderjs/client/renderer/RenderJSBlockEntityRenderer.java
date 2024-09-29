@@ -51,8 +51,7 @@ public class RenderJSBlockEntityRenderer implements BlockEntityRenderer<BlockEnt
         font = context.getFont();
     }
 
-    @HideFromJS
-    @Override
+        @Override
     public void render(@NotNull BlockEntity blockEntity, float pPartialTick, @NotNull PoseStack pPoseStack, @NotNull MultiBufferSource pBufferSource, int pPackedLight, int pPackedOverlay) {
         customRender.accept(this, Context.context.update(blockEntity, pPartialTick, pPoseStack, pBufferSource, pPackedLight, pPackedOverlay));
     }
@@ -114,8 +113,7 @@ public class RenderJSBlockEntityRenderer implements BlockEntityRenderer<BlockEnt
 
         public int packedOverlay;
 
-        @HideFromJS
-        public Context update(@NotNull BlockEntity pBlockEntity, float pPartialTick, @NotNull PoseStack pPoseStack, @NotNull MultiBufferSource pBufferSource, int pPackedLight, int pPackedOverlay) {
+                public Context update(@NotNull BlockEntity pBlockEntity, float pPartialTick, @NotNull PoseStack pPoseStack, @NotNull MultiBufferSource pBufferSource, int pPackedLight, int pPackedOverlay) {
             if (pBlockEntity instanceof BlockEntityJS) blockEntityJS = (BlockEntityJS) pBlockEntity;
             blockEntity = pBlockEntity;
             partialTick = pPartialTick;

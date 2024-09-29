@@ -23,10 +23,8 @@ import java.util.function.Consumer;
 @Mod.EventBusSubscriber(modid = Renderjs.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public class RenderJSGUI extends GuiGraphics {
 
-    @HideFromJS
-    public static RenderJSGUI instance;
-    @HideFromJS
-    public static ArrayList<Consumer<RenderJSGUI.renderContext>> RENDER_LIST = new ArrayList<>();
+        public static RenderJSGUI instance;
+        public static ArrayList<Consumer<RenderJSGUI.renderContext>> RENDER_LIST = new ArrayList<>();
 
     public static ArrayList<Consumer<RenderJSGUI.renderContext>> READY_RENDER_LIST = new ArrayList<>();
 
@@ -39,8 +37,7 @@ public class RenderJSGUI extends GuiGraphics {
         this.minecraft = minecraft;
     }
 
-    @HideFromJS
-    public static RenderJSGUI getInstance() {
+        public static RenderJSGUI getInstance() {
         return instance;
     }
 
@@ -48,19 +45,16 @@ public class RenderJSGUI extends GuiGraphics {
         RENDER_LIST.clear();
     }
 
-    @HideFromJS
-    @SubscribeEvent
+        @SubscribeEvent
     public static void RenderGuiEvent(RenderGuiEvent.Post event) {
         instance.render(renderContext.instance.setContext(event));
     }
 
-    @HideFromJS
-    public void addRender(Consumer<RenderJSGUI.renderContext> consumer) {
+        public void addRender(Consumer<RenderJSGUI.renderContext> consumer) {
         READY_RENDER_LIST.add(consumer);
     }
 
-    @HideFromJS
-    private void render(renderContext renderContext) {
+        private void render(renderContext renderContext) {
 
         for (Consumer<RenderJSGUI.renderContext> renderContextConsumer : RENDER_LIST) {
             renderContextConsumer.accept(renderContext);
@@ -74,8 +68,7 @@ public class RenderJSGUI extends GuiGraphics {
         }
     }
 
-    @HideFromJS
-    public static void reload() {
+        public static void reload() {
         needReload = true;
     }
 
@@ -121,8 +114,7 @@ public class RenderJSGUI extends GuiGraphics {
         public GuiGraphics guiGraphics;
         public float partialTick;
 
-        @HideFromJS
-        public renderContext setContext(RenderGuiEvent.Post event) {
+                public renderContext setContext(RenderGuiEvent.Post event) {
             this.window = event.getWindow();
             this.guiGraphics = event.getGuiGraphics();
             this.partialTick = event.getPartialTick();

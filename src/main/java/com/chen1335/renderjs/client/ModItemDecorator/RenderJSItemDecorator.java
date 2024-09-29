@@ -18,13 +18,11 @@ public class RenderJSItemDecorator implements IItemDecorator {
         this.consumer = consumer;
     }
 
-    @HideFromJS
-    public void setRender(Consumer<renderContext> consumer) {
+        public void setRender(Consumer<renderContext> consumer) {
         this.consumer = consumer;
     }
 
-    @HideFromJS
-    @Override
+        @Override
     public boolean render(GuiGraphics guiGraphics, Font font, ItemStack stack, int xOffset, int yOffset) {
         this.consumer.accept(new renderContext(guiGraphics, font, stack, xOffset, yOffset));
         return true;
