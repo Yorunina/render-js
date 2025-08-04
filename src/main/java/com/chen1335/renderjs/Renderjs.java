@@ -17,6 +17,7 @@ import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.fml.loading.FMLEnvironment;
 import org.slf4j.Logger;
 
 @Mod(Renderjs.MODID)
@@ -28,7 +29,9 @@ public class Renderjs {
 
     public Renderjs() {
         IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
-        modEventBus.addListener(RenderJSItemDecoratorHandler::RegisterItemDecorationsEvent);
+        if (FMLEnvironment.dist == Dist.CLIENT) {
+            modEventBus.addListener(RenderJSItemDecoratorHandler::RegisterItemDecorationsEvent);
+        }
         MinecraftForge.EVENT_BUS.register(this);
     }
     public static void reloadRenders() {

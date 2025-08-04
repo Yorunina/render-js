@@ -5,9 +5,9 @@ import com.chen1335.renderjs.client.renderer.ModRenderType;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.logging.LogUtils;
 import dev.latvian.mods.kubejs.typings.Info;
 import dev.latvian.mods.kubejs.typings.Param;
-import dev.latvian.mods.rhino.util.HideFromJS;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockColors;
@@ -32,14 +32,17 @@ import net.minecraftforge.client.model.data.ModelData;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.joml.Matrix4f;
+import org.slf4j.Logger;
 
 import javax.annotation.Nullable;
+import java.awt.*;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.function.Consumer;
 
 @Mod.EventBusSubscriber(modid = Renderjs.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public class RenderJSWorldRender {
+    public static final Logger LOGGER = LogUtils.getLogger();
     private static Minecraft minecraft;
     private static final RenderJSWorldRender instance = new RenderJSWorldRender();
     public static ArrayList<Consumer<RenderContext>> RENDER_LIST = new ArrayList<>();
@@ -48,7 +51,7 @@ public class RenderJSWorldRender {
 
     public static boolean needReload = false;
 
-        public static RenderJSWorldRender getInstance() {
+    public static RenderJSWorldRender getInstance() {
         return instance;
     }
 
@@ -134,15 +137,16 @@ public class RenderJSWorldRender {
     }
 
     @Info(value = "Drawing block border lines can only be used in AddWorldRenderEvent", params = {@Param(name = "renderType", value = "@Nullable")})
-    public static void renderBlockOutLine1(BlockPos blockPos, BlockState blockState, @Nullable RenderType renderType) {
+    public static void renderBlockOutLine1(BlockPos blockPos, BlockState blockState, @Nullable RenderType renderType, String color) {
         if (!blockState.isAir()) {
             MultiBufferSource.BufferSource bufferSource = getRenderBuffers().bufferSource();
             Vec3 playerPos = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
             PoseStack poseStack = RenderContext.instance.poseStack;
+
             RenderType renderType1 = renderType == null ? RenderType.lines() : renderType;
             VertexConsumer vertexconsumer = bufferSource.getBuffer(renderType1);
             poseStack.pushPose();
-            getInstance().renderHitOutline(poseStack, vertexconsumer, Minecraft.getInstance().gameRenderer.getMainCamera().getEntity(), playerPos.x, playerPos.y, playerPos.z, blockPos, blockState);
+            getInstance().renderHitOutline(poseStack, vertexconsumer, Minecraft.getInstance().gameRenderer.getMainCamera().getEntity(), playerPos.x, playerPos.y, playerPos.z, blockPos, blockState, color);
             poseStack.popPose();
             bufferSource.endBatch(renderType1);
         }
@@ -150,13 +154,13 @@ public class RenderJSWorldRender {
 
 
     @Info(value = "render block out lines", params = {@Param(name = "renderType", value = "@Nullable")})
-    public static void renderBlockOutLine2(PoseStack poseStack, BlockPos blockPos, BlockState blockState, @Nullable RenderType renderType) {
+    public static void renderBlockOutLine2(PoseStack poseStack, BlockPos blockPos, BlockState blockState, @Nullable RenderType renderType, String color) {
         if (!blockState.isAir()) {
             MultiBufferSource.BufferSource bufferSource = getRenderBuffers().bufferSource();
             Vec3 playerPos = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
             RenderType renderType1 = renderType == null ? RenderType.lines() : renderType;
             VertexConsumer vertexconsumer = bufferSource.getBuffer(renderType1);
-            getInstance().renderHitOutline(poseStack, vertexconsumer, Minecraft.getInstance().gameRenderer.getMainCamera().getEntity(), playerPos.x, playerPos.y, playerPos.z, blockPos, blockState);
+            getInstance().renderHitOutline(poseStack, vertexconsumer, Minecraft.getInstance().gameRenderer.getMainCamera().getEntity(), playerPos.x, playerPos.y, playerPos.z, blockPos, blockState, color);
         }
     }
 
@@ -190,8 +194,10 @@ public class RenderJSWorldRender {
         return minecraft.getBlockRenderer().getModelRenderer();
     }
 
-    public void renderHitOutline(PoseStack pPoseStack, VertexConsumer pConsumer, Entity pEntity, double pCamX, double pCamY, double pCamZ, BlockPos pPos, BlockState pState) {
-        renderShape(pPoseStack, pConsumer, pState.getShape(pEntity.level(), pPos, CollisionContext.of(pEntity)), (double) pPos.getX() - pCamX, (double) pPos.getY() - pCamY, (double) pPos.getZ() - pCamZ, 0.0F, 0.0F, 0.0F, 0.4F);
+    public void renderHitOutline(PoseStack pPoseStack, VertexConsumer pConsumer, Entity pEntity, double pCamX, double pCamY, double pCamZ, BlockPos pPos, BlockState pState, String color) {
+        Color colornm = Color.decode(color);
+        renderShape(pPoseStack, pConsumer, pState.getShape(pEntity.level(), pPos, CollisionContext.of(pEntity)), (double) pPos.getX() - pCamX, (double) pPos.getY() - pCamY, (double) pPos.getZ() - pCamZ,
+                colornm.getRed()/ 255.0F, colornm.getGreen() / 255.0F, colornm.getBlue() / 255.0F, 0.4F);
     }
 
     public static class RenderContext {
