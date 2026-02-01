@@ -4,9 +4,10 @@ import com.chen1335.renderjs.client.ModItemDecorator.RenderJSItemDecoratorHandle
 import com.chen1335.renderjs.client.RenderJSGUI;
 import com.chen1335.renderjs.client.RenderJSWorldRender;
 import com.chen1335.renderjs.client.renderer.RenderJSBlockEntityRenderer;
-import com.chen1335.renderjs.kubejs.bindings.RenderJSUtils;
+import com.chen1335.renderjs.utils.RenderJSUtils;
 import com.chen1335.renderjs.kubejs.bindings.event.RenderJSEvents;
 import com.chen1335.renderjs.kubejs.client.RenderJSRenderSystem;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.latvian.mods.kubejs.KubeJSPlugin;
 import dev.latvian.mods.kubejs.script.BindingsEvent;
@@ -32,6 +33,7 @@ public class RenderJSPlugin extends KubeJSPlugin {
             event.add("RenderJSGUI", RenderJSGUI.getInstance());
             event.add("RenderJSItemDecoratorHandler", RenderJSItemDecoratorHandler.getInstance());
             event.add("RenderJSRenderSystem", RenderJSRenderSystem.class);
+            event.add("RenderSystem", RenderSystem.class);
             event.add("RenderJSUtils", RenderJSUtils.class);
             event.add("RenderJSWorldRender", RenderJSWorldRender.class);
             event.add("PoseStack", PoseStack.class);
