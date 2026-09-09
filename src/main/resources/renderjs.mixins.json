@@ -6,8 +6,7 @@
   "mixins": [
     "BlockEntityMixin",
     "BlockEntityTypeMixin",
-    "ScriptManagerMixin",
-    "LevelRendererMixin"
+    "ScriptManagerMixin"
   ],
   "minVersion": "0.8",
   "client": [

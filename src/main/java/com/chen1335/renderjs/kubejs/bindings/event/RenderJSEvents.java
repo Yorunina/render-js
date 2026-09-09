@@ -24,9 +24,5 @@ public interface RenderJSEvents {
 
     EventHandler LIVING_RENDER = GROUP.client("onLivingRender", () -> RenderJSRenderLivingEvent.class);
 
-    EventHandler CHANGE_MOON_COLOR = GROUP.client("changeMoonColor", () -> RenderJSRenderLivingEvent.class);
-
-    EventHandler BIND_CUSTOM_MOON_TEXTURE = GROUP.client("bindCustomMoonTexture", () -> RenderJSRenderLivingEvent.class);
-
-    EventHandler MODIFY_MOON_SIZE = GROUP.client("modifyMoonSize", () -> RenderJSRenderLivingEvent.class);
+    EventHandler RENDER_MOON = GROUP.client("renderMoon", () -> MoonRenderEventJS.class);
 }
