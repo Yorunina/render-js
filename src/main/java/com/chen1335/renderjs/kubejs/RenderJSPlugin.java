@@ -2,6 +2,11 @@ package com.chen1335.renderjs.kubejs;
 
 import com.chen1335.renderjs.client.ModItemDecorator.RenderJSItemDecoratorHandler;
 import com.chen1335.renderjs.client.RenderJSGUI;
+import com.chen1335.renderjs.client.RenderJSEffects;
+import com.chen1335.renderjs.client.Shockwaves;
+import com.chen1335.renderjs.client.shader.EntityPostEffects;
+import net.minecraftforge.fml.loading.FMLEnvironment;
+import net.minecraftforge.api.distmarker.Dist;
 import com.chen1335.renderjs.client.RenderJSWorldRender;
 import com.chen1335.renderjs.client.renderer.RenderJSBlockEntityRenderer;
 import com.chen1335.renderjs.utils.RenderJSUtils;
@@ -29,7 +34,12 @@ public class RenderJSPlugin extends KubeJSPlugin {
 
     @Override
     public void registerBindings(BindingsEvent event) {
-        if (!event.getType().isServer()) {
+        if (FMLEnvironment.dist == Dist.CLIENT && !event.getType().isServer()) {
+            if (event.getType().isClient()) {
+                event.add("RenderJSEffects", RenderJSEffects.class);
+                event.add("RenderJSPostEffects", EntityPostEffects.class);
+                event.add("ShockwaveStyle", Shockwaves.ShockwaveStyle.class);
+            }
             event.add("RenderJSGUI", RenderJSGUI.getInstance());
             event.add("RenderJSItemDecoratorHandler", RenderJSItemDecoratorHandler.getInstance());
             event.add("RenderJSRenderSystem", RenderJSRenderSystem.class);

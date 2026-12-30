@@ -3,7 +3,6 @@ plugins {
     id 'idea'
     id 'maven-publish'
     id 'net.minecraftforge.gradle' version '[6.0,6.2)'
-    id 'org.parchmentmc.librarian.forgegradle' version '1.+'
     id 'org.spongepowered.mixin' version '0.7.+'
 }
 
@@ -24,7 +23,7 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
 println "Java: ${System.getProperty 'java.version'}, JVM: ${System.getProperty 'java.vm.version'} (${System.getProperty 'java.vendor'}), Arch: ${System.getProperty 'os.arch'}"
 minecraft {
-    mappings channel: 'parchment', version: '2023.06.26-1.20.1'
+    mappings channel: mapping_channel, version: mapping_version
 
     copyIdeResources = true
 
@@ -84,10 +83,9 @@ repositories {
 
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
-    implementation fg.deobf("curse.maven:kubejs-238086:5454840")
+    implementation fg.deobf("curse.maven:kubejs-forge-238086:5853326")
     implementation fg.deobf("curse.maven:architectury-api-419699:5137938")
-    implementation fg.deobf("curse.maven:rhino-416294:4944325")
-    implementation fg.deobf("curse.maven:probejs-585406:5457028")
+    implementation fg.deobf("curse.maven:rhino-416294:6186971")
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 }
 

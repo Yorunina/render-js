@@ -13,6 +13,7 @@
     "BlockEntityRenderDispatcherMixin",
     "BlockEntityRenderersMixin",
     "GuiGraphicsMixin",
-    "LevelRendererMixin"
+    "LevelRendererMixin",
+    "PostChainAccessor"
   ]
 }

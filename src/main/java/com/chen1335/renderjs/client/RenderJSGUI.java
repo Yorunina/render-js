@@ -2,8 +2,8 @@ package com.chen1335.renderjs.client;
 
 import com.chen1335.renderjs.Renderjs;
 import com.mojang.blaze3d.platform.Window;
+import com.mojang.blaze3d.systems.RenderSystem;
 import dev.latvian.mods.kubejs.typings.Info;
-import dev.latvian.mods.rhino.util.HideFromJS;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -17,18 +17,14 @@ import net.minecraftforge.fml.common.Mod;
 import org.joml.Matrix4f;
 
 import java.awt.*;
-import java.util.ArrayList;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 
 @Mod.EventBusSubscriber(modid = Renderjs.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public class RenderJSGUI extends GuiGraphics {
 
-        public static RenderJSGUI instance;
-        public static ArrayList<Consumer<RenderJSGUI.renderContext>> RENDER_LIST = new ArrayList<>();
-
-    public static ArrayList<Consumer<RenderJSGUI.renderContext>> READY_RENDER_LIST = new ArrayList<>();
-
-    public static boolean needReload = false;
+    public static RenderJSGUI instance;
+    private static final CopyOnWriteArrayList<Consumer<renderContext>> callbacks = new CopyOnWriteArrayList<>();
 
     private final Minecraft minecraft;
 
@@ -37,41 +33,37 @@ public class RenderJSGUI extends GuiGraphics {
         this.minecraft = minecraft;
     }
 
-        public static RenderJSGUI getInstance() {
+    public static RenderJSGUI getInstance() {
         return instance;
     }
 
     public static void clearRender() {
-        RENDER_LIST.clear();
+        callbacks.clear();
     }
 
-        @SubscribeEvent
+    public void addRender(Consumer<renderContext> consumer) {
+        callbacks.add(consumer);
+    }
+
+    @SubscribeEvent
     public static void RenderGuiEvent(RenderGuiEvent.Post event) {
-        instance.render(renderContext.instance.setContext(event));
-    }
-
-        public void addRender(Consumer<RenderJSGUI.renderContext> consumer) {
-        READY_RENDER_LIST.add(consumer);
-    }
-
-        private void render(renderContext renderContext) {
-
-        for (Consumer<RenderJSGUI.renderContext> renderContextConsumer : RENDER_LIST) {
-            renderContextConsumer.accept(renderContext);
-        }
-
-        if (needReload) {
-            needReload = false;
-            RENDER_LIST.clear();
-            RENDER_LIST.addAll(READY_RENDER_LIST);
-            READY_RENDER_LIST.clear();
+        if (callbacks.isEmpty()) return;
+        var ctx = renderContext.instance.setContext(event);
+        var pose = ctx.guiGraphics.pose();
+        for (var callback : callbacks) {
+            pose.pushPose();
+            try {
+                callback.accept(ctx);
+            } catch (RuntimeException ex) {
+                callbacks.remove(callback);
+                Renderjs.LOGGER.error("Disabled failing GUI renderer until client reload", ex);
+            } finally {
+                pose.popPose();
+                RenderSystem.enableDepthTest();
+                RenderSystem.setShaderColor(1, 1, 1, 1);
+            }
         }
     }
-
-        public static void reload() {
-        needReload = true;
-    }
-
 
     @Info("drawCenteredString")
     public void drawCenteredStringJS(Font font, Component component, int x, int y, int color) {
@@ -95,7 +87,7 @@ public class RenderJSGUI extends GuiGraphics {
 
     @Info("drawTexture,Texture size:256x256")
     public void blitJS(ResourceLocation textureLocation, int x, int y, int uOffset, int vOffset, int uWidth, int vHeight) {
-        this.blitJS(textureLocation, x, y,0, uOffset, vOffset, uWidth, vHeight,255,255);
+        this.blitJS(textureLocation, x, y,0, uOffset, vOffset, uWidth, vHeight,256,256);
     }
 
     @Info("drawTexture")

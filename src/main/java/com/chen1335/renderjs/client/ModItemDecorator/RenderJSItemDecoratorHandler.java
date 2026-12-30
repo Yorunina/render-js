@@ -1,58 +1,67 @@
 package com.chen1335.renderjs.client.ModItemDecorator;
 
-import com.chen1335.renderjs.client.events.ItemDecorationsRegisterEvent;
-import com.chen1335.renderjs.kubejs.bindings.event.RenderJSEvents;
-import dev.latvian.mods.rhino.util.HideFromJS;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.item.Item;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.RegisterItemDecorationsEvent;
+import net.minecraft.world.item.ItemStack;
 
-import java.util.HashMap;
-import java.util.Iterator;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Consumer;
 
-@OnlyIn(Dist.CLIENT)
-public class RenderJSItemDecoratorHandler {
-        public static final Map<String, RenderJSItemDecorator> REGISTERED_ALL_ITEM_DECORATOR = new HashMap<>();
-        private static final RenderJSItemDecoratorHandler instance = new RenderJSItemDecoratorHandler();
-        private static final Map<Item, Map<String, RenderJSItemDecorator>> REGISTERED_ITEM_DECORATOR = new HashMap<>();
+public final class RenderJSItemDecoratorHandler {
+    private static final RenderJSItemDecoratorHandler instance = new RenderJSItemDecoratorHandler();
+    private static final Decorators global = new Decorators();
+    private static final Map<Item, Decorators> byItem = new ConcurrentHashMap<>();
 
-        public static RenderJSItemDecoratorHandler getInstance() {
+    public static RenderJSItemDecoratorHandler getInstance() {
         return instance;
     }
 
-        public static void RegisterItemDecorationsEvent(RegisterItemDecorationsEvent event) {
-        RenderJSEvents.REGISTER_ITEM_DECORATIONS.post(new ItemDecorationsRegisterEvent());
+    public static void clear() {
+        global.clear();
+        byItem.clear();
+    }
 
-        REGISTERED_ITEM_DECORATOR.forEach((Item item, Map<String, RenderJSItemDecorator> map) -> {
-            Iterator<RenderJSItemDecorator> iterator = map.values().iterator();
-            if (iterator.hasNext()) {
-                event.register(item, iterator.next());
+    public static void render(GuiGraphics graphics, Font font, ItemStack stack, int x, int y) {
+        if (stack.isEmpty()) return;
+        var local = byItem.get(stack.getItem());
+        if (local == null && global.active.length == 0) return;
+        var ctx = new RenderJSItemDecorator.renderContext(graphics, font, stack, x, y);
+        if (local != null) {
+            for (var decorator : local.active) decorator.draw(ctx);
+        }
+        for (var decorator : global.active) decorator.draw(ctx);
+    }
+
+    public RenderJSItemDecorator register(Item item, String id, Consumer<RenderJSItemDecorator.renderContext> consumer) {
+        return byItem.computeIfAbsent(item, key -> new Decorators()).put(id, consumer);
+    }
+
+    public RenderJSItemDecorator registerForAllItem(String id, Consumer<RenderJSItemDecorator.renderContext> consumer) {
+        return global.put(id, consumer);
+    }
+
+    private static final class Decorators {
+        private final Map<String, RenderJSItemDecorator> entries = new LinkedHashMap<>();
+        private volatile RenderJSItemDecorator[] active = new RenderJSItemDecorator[0];
+
+        synchronized RenderJSItemDecorator put(String id, Consumer<RenderJSItemDecorator.renderContext> consumer) {
+            var decorator = entries.get(id);
+            if (decorator == null) {
+                decorator = new RenderJSItemDecorator(consumer);
+                entries.put(id, decorator);
+                active = entries.values().toArray(RenderJSItemDecorator[]::new);
+            } else {
+                decorator.setRender(consumer);
             }
-        });
-    }
-
-        public RenderJSItemDecorator register(Item item, String id, Consumer<RenderJSItemDecorator.renderContext> consumer) {
-
-        RenderJSItemDecorator renderJSItemDecorator = new RenderJSItemDecorator(consumer);
-        if (REGISTERED_ITEM_DECORATOR.containsKey(item) && REGISTERED_ITEM_DECORATOR.get(item).containsKey(id)) {
-            REGISTERED_ITEM_DECORATOR.get(item).get(id).setRender(consumer);
-            return REGISTERED_ITEM_DECORATOR.get(item).get(id);
+            return decorator;
         }
 
-        if (!REGISTERED_ITEM_DECORATOR.containsKey(item)) {
-            REGISTERED_ITEM_DECORATOR.put(item, new HashMap<>());
+        synchronized void clear() {
+            entries.clear();
+            active = new RenderJSItemDecorator[0];
         }
-
-        REGISTERED_ITEM_DECORATOR.get(item).put(id, renderJSItemDecorator);
-        return renderJSItemDecorator;
-    }
-
-        public RenderJSItemDecorator registerForAllItem(String id, Consumer<RenderJSItemDecorator.renderContext> consumer) {
-        RenderJSItemDecorator renderJSItemDecorator = new RenderJSItemDecorator(consumer);
-        REGISTERED_ALL_ITEM_DECORATOR.put(id, renderJSItemDecorator);
-        return renderJSItemDecorator;
     }
 }

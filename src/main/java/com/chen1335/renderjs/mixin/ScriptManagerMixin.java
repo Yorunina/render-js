@@ -15,13 +15,13 @@ public class ScriptManagerMixin {
     @Final
     public ScriptType scriptType;
 
-    @Inject(method = {"reload"}, at = {@At("RETURN")}, remap = false)
-    private void reload(CallbackInfo ci) {
-        if (this.scriptType == ScriptType.CLIENT) {
-            if (Renderjs.CLIENT_INIT){
-                Renderjs.LOGGER.info("RenderJSReload!");
-                Renderjs.reloadRenders();
-            }
-        }
+    @Inject(method = "reload", at = @At("HEAD"), remap = false)
+    private void renderjs$beforeReload(CallbackInfo ci) {
+        if (scriptType == ScriptType.CLIENT) Renderjs.beginClientReload();
+    }
+
+    @Inject(method = "reload", at = @At("RETURN"), remap = false)
+    private void renderjs$afterReload(CallbackInfo ci) {
+        if (scriptType == ScriptType.CLIENT && Renderjs.CLIENT_INIT) Renderjs.reloadRenders();
     }
 }

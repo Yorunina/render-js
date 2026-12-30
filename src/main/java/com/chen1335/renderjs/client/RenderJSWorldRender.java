@@ -36,8 +36,7 @@ import org.slf4j.Logger;
 
 import javax.annotation.Nullable;
 import java.awt.*;
-import java.util.ArrayList;
-import java.util.Iterator;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 
 @Mod.EventBusSubscriber(modid = Renderjs.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
@@ -45,11 +44,7 @@ public class RenderJSWorldRender {
     public static final Logger LOGGER = LogUtils.getLogger();
     private static Minecraft minecraft;
     private static final RenderJSWorldRender instance = new RenderJSWorldRender();
-    public static ArrayList<Consumer<RenderContext>> RENDER_LIST = new ArrayList<>();
-
-    public static ArrayList<Consumer<RenderContext>> READY_RENDER_LIST = new ArrayList<>();
-
-    public static boolean needReload = false;
+    private static final CopyOnWriteArrayList<Consumer<RenderContext>> callbacks = new CopyOnWriteArrayList<>();
 
     public static RenderJSWorldRender getInstance() {
         return instance;
@@ -61,27 +56,29 @@ public class RenderJSWorldRender {
 
     @SubscribeEvent
     public static void RenderLevelStageEvent(RenderLevelStageEvent event) {
-        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_SOLID_BLOCKS) {
-            RenderSystem.disableDepthTest();
-            Iterator<Consumer<RenderContext>> consumerIterator = RENDER_LIST.iterator();
-            if (consumerIterator.hasNext()) {
-                consumerIterator.next().accept(RenderContext.getInstance().setParam(event, getRenderBuffers().bufferSource()));
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_SOLID_BLOCKS || callbacks.isEmpty()) return;
+        RenderContext ctx = RenderContext.getInstance().setParam(event, getRenderBuffers().bufferSource());
+        for (var callback : callbacks) {
+            ctx.poseStack.pushPose();
+            try {
+                callback.accept(ctx);
+            } catch (RuntimeException ex) {
+                callbacks.remove(callback);
+                LOGGER.error("Disabled failing world renderer until client reload", ex);
+            } finally {
+                ctx.poseStack.popPose();
+                RenderSystem.enableDepthTest();
+                RenderSystem.depthMask(true);
+                RenderSystem.enableCull();
+                RenderSystem.defaultBlendFunc();
+                RenderSystem.disableBlend();
+                RenderSystem.setShaderColor(1, 1, 1, 1);
             }
-            if (needReload) {
-                needReload=false;
-                RENDER_LIST.clear();
-                RENDER_LIST.addAll(READY_RENDER_LIST);
-                READY_RENDER_LIST.clear();
-            }
-            RenderSystem.enableDepthTest();
         }
     }
-        public static void reload() {
-        needReload=true;
-    }
 
-        public static void clearRender() {
-        RENDER_LIST.clear();
+    public static void clearRender() {
+        callbacks.clear();
     }
 
     public static void renderShape(PoseStack pPoseStack, VertexConsumer pConsumer, VoxelShape pShape, double pX, double pY, double pZ, float pRed, float pGreen, float pBlue, float pAlpha) {
@@ -100,7 +97,7 @@ public class RenderJSWorldRender {
     }
 
     public void addWorldRender(Consumer<RenderContext> consumer) {
-        READY_RENDER_LIST.add(consumer);
+        callbacks.add(consumer);
     }
 
     @Info("RenderType uses this to make the rendered blocks penetrate the terrain (BlockOutLine, please use getTopLayerLineType())")
@@ -120,9 +117,12 @@ public class RenderJSWorldRender {
         PoseStack poseStack = RenderContext.instance.poseStack;
         Vec3 playerPos = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
         poseStack.pushPose();
-        poseStack.translate(blockPos.getX() - playerPos.x, blockPos.getY() - playerPos.y, blockPos.getZ() - playerPos.z);
-        minecraft.getBlockRenderer().renderSingleBlock(blockState, poseStack, bufferSource, packedLight, OverlayTexture.NO_OVERLAY, net.minecraftforge.client.model.data.ModelData.EMPTY, renderType);
-        poseStack.popPose();
+        try {
+            poseStack.translate(blockPos.getX() - playerPos.x, blockPos.getY() - playerPos.y, blockPos.getZ() - playerPos.z);
+            minecraft.getBlockRenderer().renderSingleBlock(blockState, poseStack, bufferSource, packedLight, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, renderType);
+        } finally {
+            poseStack.popPose();
+        }
     }
 
     @Info(value = "render block", params = {@Param(name = "renderType", value = "@Nullable")})
@@ -145,9 +145,7 @@ public class RenderJSWorldRender {
 
             RenderType renderType1 = renderType == null ? RenderType.lines() : renderType;
             VertexConsumer vertexconsumer = bufferSource.getBuffer(renderType1);
-            poseStack.pushPose();
             getInstance().renderHitOutline(poseStack, vertexconsumer, Minecraft.getInstance().gameRenderer.getMainCamera().getEntity(), playerPos.x, playerPos.y, playerPos.z, blockPos, blockState, color);
-            poseStack.popPose();
             bufferSource.endBatch(renderType1);
         }
     }

@@ -23,13 +23,13 @@ public class RenderJSRenderLivingEvent extends EventJS {
     }
 
     @SubscribeEvent
-        public static void RenderLivingEvent$Pre(RenderLivingEvent.Pre<LivingEntity, EntityModel<LivingEntity>> event) {
-        RenderJSEvents.LIVING_RENDER.post(new Pre(event));
+    public static void RenderLivingEvent$Pre(RenderLivingEvent.Pre<LivingEntity, EntityModel<LivingEntity>> event) {
+        if (RenderJSEvents.LIVING_RENDER.hasListeners()) RenderJSEvents.LIVING_RENDER.post(new Pre(event));
     }
 
     @SubscribeEvent
-        public static void RenderLivingEvent$Post(RenderLivingEvent.Post<LivingEntity, EntityModel<LivingEntity>> event) {
-        RenderJSEvents.LIVING_RENDER.post(new Post(event));
+    public static void RenderLivingEvent$Post(RenderLivingEvent.Post<LivingEntity, EntityModel<LivingEntity>> event) {
+        if (RenderJSEvents.LIVING_RENDER.hasListeners()) RenderJSEvents.LIVING_RENDER.post(new Post(event));
     }
 
     public void pre(Consumer<RenderLivingEvent<LivingEntity, EntityModel<LivingEntity>>> consumer) {
