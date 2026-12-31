@@ -56,7 +56,12 @@ public class RenderJSWorldRender {
 
     @SubscribeEvent
     public static void RenderLevelStageEvent(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_SOLID_BLOCKS || callbacks.isEmpty()) return;
+        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_ENTITIES && !WorldEffect.isEmpty()) {
+            WorldEffect.renderAll(RenderContext.getInstance().setParam(event, getRenderBuffers().bufferSource()));
+            return;
+        }
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_SOLID_BLOCKS) return;
+        if (callbacks.isEmpty()) return;
         RenderContext ctx = RenderContext.getInstance().setParam(event, getRenderBuffers().bufferSource());
         for (var callback : callbacks) {
             ctx.poseStack.pushPose();
@@ -79,6 +84,7 @@ public class RenderJSWorldRender {
 
     public static void clearRender() {
         callbacks.clear();
+        WorldEffect.clear();
     }
 
     public static void renderShape(PoseStack pPoseStack, VertexConsumer pConsumer, VoxelShape pShape, double pX, double pY, double pZ, float pRed, float pGreen, float pBlue, float pAlpha) {

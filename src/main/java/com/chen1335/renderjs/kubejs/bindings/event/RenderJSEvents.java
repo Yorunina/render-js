@@ -1,5 +1,6 @@
 package com.chen1335.renderjs.kubejs.bindings.event;
 
+import com.chen1335.renderjs.client.BossBars;
 import com.chen1335.renderjs.client.events.AddGuiRenderEvent;
 import com.chen1335.renderjs.client.events.AddWorldRenderEvent;
 import com.chen1335.renderjs.client.events.ItemDecorationsRegisterEvent;
@@ -21,6 +22,8 @@ public interface RenderJSEvents {
     EventHandler ADD_WORLD_RENDER = GROUP.client("AddWorldRender", () -> {
         return AddWorldRenderEvent.class;
     });
+
+    EventHandler BOSS_BAR = GROUP.client("bossBar", () -> BossBars.class);
 
     EventHandler LIVING_RENDER = GROUP.client("onLivingRender", () -> RenderJSRenderLivingEvent.class);
 

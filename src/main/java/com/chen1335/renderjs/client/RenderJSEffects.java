@@ -6,13 +6,19 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.RenderBlockScreenEffectEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.level.LevelEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+
+import java.util.function.Consumer;
 
 @Mod.EventBusSubscriber(modid = Renderjs.MODID, value = Dist.CLIENT)
 public final class RenderJSEffects {
@@ -38,6 +44,24 @@ public final class RenderJSEffects {
     @SubscribeEvent
     public static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
         hideFire = false;
+    }
+
+    public static void playWorld(String key, Entity owner, int durationTicks, ResourceLocation texture, Consumer<WorldEffect> draw) {
+        WorldEffect.play(key, owner, durationTicks, texture, draw);
+    }
+
+    public static void stopWorld(String key) {
+        WorldEffect.stop(key);
+    }
+
+    @SubscribeEvent
+    public static void tick(TickEvent.ClientTickEvent event) {
+        if (event.phase == TickEvent.Phase.END) WorldEffect.tick();
+    }
+
+    @SubscribeEvent
+    public static void unload(LevelEvent.Unload event) {
+        if (event.getLevel().isClientSide()) WorldEffect.clear();
     }
 
     public static void spawnShockwave(int durationTicks) {

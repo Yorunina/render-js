@@ -151,3 +151,11 @@ tasks.withType(JavaCompile).configureEach {
 }
 compileJava.options.compilerArgs.add '-parameters'
 compileTestJava.options.compilerArgs.add '-parameters'
+
+tasks.register('bossBarTest', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.chen1335.renderjs.client.BossBarTest'
+    enableAssertions = true
+}
+check.dependsOn bossBarTest

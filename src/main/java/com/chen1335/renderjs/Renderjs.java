@@ -3,6 +3,7 @@ package com.chen1335.renderjs;
 import com.chen1335.renderjs.client.ModItemDecorator.RenderJSItemDecoratorHandler;
 import com.chen1335.renderjs.client.RenderJSGUI;
 import com.chen1335.renderjs.client.RenderJSWorldRender;
+import com.chen1335.renderjs.client.BossBars;
 import com.chen1335.renderjs.client.events.AddGuiRenderEvent;
 import com.chen1335.renderjs.client.events.AddWorldRenderEvent;
 import com.chen1335.renderjs.client.events.ItemDecorationsRegisterEvent;
@@ -31,6 +32,9 @@ public class Renderjs {
     }
 
     public static void reloadRenders() {
+        BossBars bars = new BossBars();
+        RenderJSEvents.BOSS_BAR.post(bars);
+        BossBars.install(bars);
         RenderJSEvents.REGISTER_ITEM_DECORATIONS.post(new ItemDecorationsRegisterEvent());
         RenderJSEvents.ADD_GUI_RENDER.post(new AddGuiRenderEvent());
         RenderJSEvents.ADD_WORLD_RENDER.post(new AddWorldRenderEvent());
